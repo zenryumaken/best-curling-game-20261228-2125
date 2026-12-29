@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURORA HOUSE — curling under the northern lights</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #03101d;
+    background: radial-gradient(1200px 700px at 50% 30%, #0a2c47 0%, #03101d 70%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+  #wrap { width: min(100vw, calc(100vh * 1.6)); }
+  canvas {
+    display: block; width: 100%; height: auto;
+    border-radius: 10px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(90, 200, 255, 0.25);
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800"
+    aria-label="Aurora House curling game. Aim with the mouse, set weight with the wheel, choose the handle with A and D, deliver with space, and scrub the mouse to sweep."></canvas>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
