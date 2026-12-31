@@ -6,8 +6,9 @@
 
 **AURORA HOUSE — 8 ends · 8 stones a side · 3 fjord rinks · sweep the light into the ice.**
 Curling at midnight on a frozen fjord: you skip Ember against the Aurora
-skips of the Fjord Cup, on a floodlit sheet cut into black ice under the
-northern lights. Sweeping melts a glowing aurora path into the pebble —
+skips of the Fjord Cup, on a sheet cut into deep teal night ice with the
+aurora curtains reflected across it and lanterns streaking the lanes.
+Sweeping melts a thick glowing aurora band into the pebble —
 the brush trail you paint is the line your stone then holds, straighter
 and longer the harder your sweepers work.
 
@@ -64,7 +65,8 @@ aurora against Yrsa the Night Skip. Win a match to sail to the next rink.
 - `game/src/config.js` — sheet geometry, teams, the three cup rinks.
 - `game/src/physics.js` — friction, curl, sweeping, collisions, scoring.
 - `game/src/ai.js` — the opposing skip: shot search over real physics.
-- `game/src/render.js` — textured ice, house, stones, sweepers, HUD.
+- `game/src/render.js` — night ice with aurora reflections, lantern
+  streaks, glowing brush trails, house, stones, sweepers, HUD.
 - `game/src/shots.js` — deterministic screenshot staging (`?shot=1..4`).
 - `game/src/audio.js` — procedural granite clicks, rumble and brushes.
 - `game/src/main.js` — match state, input, the end-by-end loop.
