@@ -68,7 +68,8 @@ export function stageShot(state, n) {
     stone(state, 0, 948, 472, { angle: 0.2 });
     stone(state, 1, 1124, 458, { angle: -0.9 });
     stone(state, 0, 812, 356, { angle: 0.5 });             // ember guard
-    stone(state, 1, 842, 482, { angle: -0.2 });            // aurora guard
+    const auroraGuard = stone(state, 1, 842, 482, { angle: -0.2 });
+    auroraGuard.trail = trailTo(842, 482, 64, 1, 0.32);   // faded earlier line
     stone(state, 1, 902, 330, { angle: 0.9 });
     const runner = stone(state, 0, 688, 438, {
       vx: 218, vy: -14, spin: -1, angle: -0.8, painting: true,
@@ -92,7 +93,7 @@ export function stageShot(state, n) {
     const runner = stone(state, 0, 962, 390, {
       vx: 196, vy: 62, spin: 1, angle: 0.9, painting: true, flash: 1,
     });
-    runner.trail = trailTo(962, 390, 22, 0, 0.7);
+    runner.trail = trailTo(962, 390, 22, 0, 0.95);
     stone(state, 0, 1064, 470, { angle: -0.5 });
     stone(state, 1, 1096, 352, { angle: 0.3 });
     stone(state, 0, 884, 486, { angle: 0.8 });
@@ -100,12 +101,12 @@ export function stageShot(state, n) {
     stone(state, 1, 930, 318, { angle: 0.1 });
     state.runningId = runner.id;
     const rng = makeRng(77);
-    for (let i = 0; i < 42; i++) {
-      const a = rng() * Math.PI * 2, v = 40 + rng() * 190;
+    for (let i = 0; i < 76; i++) {
+      const a = rng() * Math.PI * 2, v = 60 + rng() * 260;
       state.particles.push({
         x: 982, y: 398, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30,
-        r: 2 + rng() * 4.5, life: 0.5 + rng() * 0.5, maxLife: 1,
-        colour: i % 3 ? 'rgba(235,248,255,A)' : 'rgba(255,190,120,A)',
+        r: 3 + rng() * 5.5, life: 0.55 + rng() * 0.45, maxLife: 1,
+        colour: i % 3 === 0 ? 'rgba(255,140,60,A)' : i % 3 === 1 ? 'rgba(80,255,220,A)' : 'rgba(240,250,255,A)',
       });
     }
     burst(state, victim.x, victim.y, 'rgba(120,255,225,A)', 10, 120);
@@ -124,14 +125,14 @@ export function stageShot(state, n) {
     });
     state.aim = { angle: 0.104, weight: 336, curl: -1 };
     const last = stone(state, 1, 1006, 404, { angle: 0.7 });
-    last.trail = trailTo(1006, 404, 30, 1, 0.85);
+    last.trail = trailTo(1006, 404, 30, 1, 1);
     stone(state, 0, 1058, 462, { angle: -0.3 });
     stone(state, 1, 866, 416, { angle: 0.2 });             // centre guard
     stone(state, 0, 820, 322, { angle: 1.0 });
     stone(state, 1, 1108, 486, { angle: -0.7 });
     stone(state, 0, 948, 330, { angle: 0.4 });
     state.runningId = -1;
-    floater(state, 800, 300, 'THEIR GUARD', '#a7ffe9', 30);
+    floater(state, 866, 478, 'THEIR GUARD', '#a7ffe9', 30);
     finish(state);
   } else {
     // HAMMER — end 8, down one, last stone of the match in hand,
@@ -145,17 +146,18 @@ export function stageShot(state, n) {
     });
     state.aim = { angle: -0.025, weight: 364, curl: 1 };
     const shot1 = stone(state, 1, 1010, 402, { angle: 0.5 });
-    shot1.trail = trailTo(1010, 402, -26, 1, 0.9);
+    shot1.trail = trailTo(1010, 402, -26, 1, 1);
     stone(state, 1, 1046, 448, { angle: -0.8 });
     stone(state, 0, 972, 466, { angle: 0.3 });
     stone(state, 0, 1088, 386, { angle: 1.2 });
     stone(state, 1, 922, 372, { angle: -0.2 });
     stone(state, 0, 1136, 470, { angle: 0.6 });
-    stone(state, 1, 848, 470, { angle: -1.1 });            // guard
+    const hammerGuard = stone(state, 1, 848, 470, { angle: -1.1 });
+    hammerGuard.trail = trailTo(848, 470, 58, 1, 0.3);     // faded earlier line
     stone(state, 0, 806, 348, { angle: 0.9 });             // guard
     stone(state, 1, 1168, 372, { angle: 0.1 });
     state.runningId = -1;
-    floater(state, 1018, 268, 'THEY COUNT 2', '#a7ffe9', 36);
+    floater(state, 1072, 262, 'THEY COUNT 2', '#a7ffe9', 36);
     finish(state);
   }
   return state;

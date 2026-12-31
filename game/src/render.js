@@ -1,8 +1,9 @@
-// Rendering: a floodlit sheet cut into black fjord ice at midnight.
-// Textured pebbled ice with skate scratches and lantern reflections,
-// glossy granite stones with long shadows, aurora ribbons mirrored in
-// the margins, and the glowing brush trail sweeping paints. Drawn
-// entirely with canvas paths — no image files, no network.
+// Rendering (v2 night-ice restage): a sheet cut into deep teal fjord
+// ice at midnight. Aurora curtains are reflected as wavy ribbons
+// across the whole sheet, lanterns streak warm light down the lanes,
+// old stone tracks scar the middle, and the brush trail sweeping
+// paints is a thick glowing aurora band that dominates the frame.
+// Drawn entirely with canvas paths — no image files, no network.
 
 import { W, H, SHEET, HOUSE, HACK, HOG_X, STONE_R, TEAMS, CUP, weightName, makeRng, clamp, dist } from './config.js';
 
@@ -44,134 +45,281 @@ function buildIceTexture() {
   g.fillStyle = 'rgba(255,190,90,0.9)';
   for (let i = 0; i < 26; i++) { const x = rng() * W; g.fillRect(x, 122 + rng() * 12, 2.6, 2.6); }
 
-  // Wooden boards framing the sheet.
+  // Dark tarred boards framing the sheet, snow banked against them,
+  // a string of lanterns sagging along each side.
   roundRect(g, SHEET.x0 - 26, SHEET.y0 - 26, (SHEET.x1 - SHEET.x0) + 52, (SHEET.y1 - SHEET.y0) + 52, 26);
   const wood = g.createLinearGradient(0, SHEET.y0 - 26, 0, SHEET.y1 + 26);
-  wood.addColorStop(0, '#5a3a20'); wood.addColorStop(0.5, '#7a5028'); wood.addColorStop(1, '#4a2e18');
+  wood.addColorStop(0, '#241610'); wood.addColorStop(0.5, '#33200f'); wood.addColorStop(1, '#180e08');
   g.fillStyle = wood; g.fill();
-  g.strokeStyle = 'rgba(255,205,140,0.35)'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = 'rgba(255,190,110,0.28)'; g.lineWidth = 2; g.stroke();
   for (let x = SHEET.x0 - 20; x < SHEET.x1 + 20; x += 46) {
-    g.strokeStyle = 'rgba(30,16,6,0.35)'; g.lineWidth = 2;
+    g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(x, SHEET.y0 - 24); g.lineTo(x, SHEET.y0 - 4);
     g.moveTo(x, SHEET.y1 + 4); g.lineTo(x, SHEET.y1 + 24); g.stroke();
   }
+  // Lantern string on the boards: sagging wire, warm bulbs.
+  for (const by of [SHEET.y0 - 14, SHEET.y1 + 14]) {
+    g.strokeStyle = 'rgba(0,0,0,0.65)'; g.lineWidth = 1.6;
+    g.beginPath();
+    for (let x = SHEET.x0; x <= SHEET.x1; x += 24) {
+      const y = by + Math.abs(Math.sin((x - SHEET.x0) / 184 * Math.PI)) * 5;
+      if (x === SHEET.x0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    for (let x = 110; x < 1200; x += 92) {
+      const glow = g.createRadialGradient(x, by + 4, 1, x, by + 4, 26);
+      glow.addColorStop(0, 'rgba(255,190,90,0.55)');
+      glow.addColorStop(1, 'rgba(255,190,90,0)');
+      g.fillStyle = glow;
+      g.beginPath(); g.arc(x, by + 4, 26, 0, 7); g.fill();
+      g.fillStyle = '#ffd98f';
+      g.beginPath(); g.arc(x, by + 4, 3.6, 0, 7); g.fill();
+    }
+  }
 
-  // The ice itself: pale, blue-shadowed at the edges, bright centre.
+  // The ice itself: deep teal night ice, a lit lane down the middle,
+  // near-black at the corners so stones, house and trail burn.
   roundRect(g, SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0, 18);
-  const ice = g.createRadialGradient(760, SHEET.cy, 120, 700, SHEET.cy, 820);
-  ice.addColorStop(0, '#eef8ff'); ice.addColorStop(0.5, '#cfe7f6');
-  ice.addColorStop(0.85, '#9fc6e2'); ice.addColorStop(1, '#6f9fc4');
+  const ice = g.createRadialGradient(700, SHEET.cy, 90, 660, SHEET.cy, 860);
+  ice.addColorStop(0, '#1d637f'); ice.addColorStop(0.42, '#134b68');
+  ice.addColorStop(0.78, '#0a3049'); ice.addColorStop(1, '#051c30');
   g.fillStyle = ice; g.fill();
   g.save();
   roundRect(g, SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0, 18);
   g.clip();
-  // Pebble: thousands of frozen droplets catching the light.
+  // Long dark water streaks under the ice (fjord current frozen in).
+  for (let i = 0; i < 26; i++) {
+    const y = SHEET.y0 + rng() * (SHEET.y1 - SHEET.y0);
+    const x = SHEET.x0 + rng() * 500, len = 260 + rng() * 620;
+    g.strokeStyle = `rgba(2,16,28,${0.10 + rng() * 0.16})`;
+    g.lineWidth = 7 + rng() * 22; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + len / 2, y + (rng() - 0.5) * 46, x + len, y + (rng() - 0.5) * 30);
+    g.stroke();
+  }
+  // Pebble: frozen droplets catching lantern and aurora light.
   for (let i = 0; i < 5200; i++) {
     const x = SHEET.x0 + rng() * (SHEET.x1 - SHEET.x0);
     const y = SHEET.y0 + rng() * (SHEET.y1 - SHEET.y0);
-    g.fillStyle = rng() < 0.5 ? 'rgba(255,255,255,0.5)' : 'rgba(120,165,200,0.35)';
+    g.fillStyle = rng() < 0.55 ? 'rgba(190,240,255,0.34)' : 'rgba(90,200,220,0.22)';
     g.beginPath(); g.arc(x, y, 0.8 + rng() * 1.5, 0, 7); g.fill();
   }
-  // Old skate and brush scratches.
-  for (let i = 0; i < 90; i++) {
+  // Old skate and brush scratches, pale on the dark ice.
+  for (let i = 0; i < 110; i++) {
     const x = SHEET.x0 + rng() * (SHEET.x1 - SHEET.x0);
     const y = SHEET.y0 + rng() * (SHEET.y1 - SHEET.y0);
-    const len = 30 + rng() * 150, a = (rng() - 0.5) * 0.35;
-    g.strokeStyle = `rgba(255,255,255,${0.10 + rng() * 0.2})`;
+    const len = 30 + rng() * 170, a = (rng() - 0.5) * 0.35;
+    g.strokeStyle = `rgba(210,245,255,${0.07 + rng() * 0.16})`;
     g.lineWidth = 1 + rng() * 1.4;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
   }
-  // Aurora light reflected in broad diagonal bands across the sheet,
-  // and the rink's painted emblem frozen into the delivery lane.
-  for (let band = 0; band < 3; band++) {
-    g.save();
-    g.translate(430 + band * 230, SHEET.cy);
-    g.rotate(-0.42);
-    const bandGrad = g.createLinearGradient(-90, 0, 90, 0);
-    const tint = ['rgba(45,255,190,', 'rgba(90,190,255,', 'rgba(190,130,255,'][band];
-    bandGrad.addColorStop(0, `${tint}0)`);
-    bandGrad.addColorStop(0.5, `${tint}0.13)`);
-    bandGrad.addColorStop(1, `${tint}0)`);
-    g.fillStyle = bandGrad;
-    g.fillRect(-90, -360, 180, 720);
-    g.restore();
+  // Cracks branching through the black ice.
+  for (let i = 0; i < 14; i++) {
+    let x = SHEET.x0 + rng() * (SHEET.x1 - SHEET.x0);
+    let y = SHEET.y0 + rng() * (SHEET.y1 - SHEET.y0);
+    let a = rng() * Math.PI * 2;
+    g.strokeStyle = 'rgba(170,230,255,0.20)'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      a += (rng() - 0.5) * 0.9;
+      x += Math.cos(a) * (22 + rng() * 34); y += Math.sin(a) * (14 + rng() * 22);
+      g.lineTo(x, y);
+    }
+    g.stroke();
   }
+  // Aurora curtains reflected in the sheet: three wavy ribbons
+  // flowing the length of the ice, green / cyan / violet, each with
+  // a bright core and fine vertical curtain streaks. This is the
+  // world the title promises, inside the frame.
+  const ribbons = [
+    { y: 252, amp: 52, tint: 'rgba(45,255,190,', core: 'rgba(140,255,220,', w: 96 },
+    { y: 430, amp: 66, tint: 'rgba(70,210,255,', core: 'rgba(160,235,255,', w: 118 },
+    { y: 596, amp: 48, tint: 'rgba(190,120,255,', core: 'rgba(225,180,255,', w: 84 },
+  ];
+  ribbons.forEach((rb, bi) => {
+    const waveY = (x) => rb.y + Math.sin(x / 265 + bi * 2.1) * rb.amp
+      + Math.sin(x / 97 + bi) * 13;
+    for (const [wMul, alpha] of [[1, 0.055], [0.62, 0.085], [0.34, 0.11]]) {
+      g.beginPath();
+      for (let x = SHEET.x0 - 20; x <= SHEET.x1 + 20; x += 28) {
+        if (x === SHEET.x0 - 20) g.moveTo(x, waveY(x)); else g.lineTo(x, waveY(x));
+      }
+      g.strokeStyle = `${rb.tint}${alpha})`;
+      g.lineWidth = rb.w * wMul; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.stroke();
+    }
+    // Curtain streaks hanging off the ribbon core.
+    for (let x = SHEET.x0 + 14; x < SHEET.x1; x += 27) {
+      const y = waveY(x);
+      const len = 30 + 46 * Math.abs(Math.sin(x / 61 + bi * 1.3));
+      const grad = g.createLinearGradient(0, y, 0, y + len);
+      grad.addColorStop(0, `${rb.core}0.08)`);
+      grad.addColorStop(1, `${rb.core}0)`);
+      g.strokeStyle = grad; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5, y + len); g.stroke();
+    }
+    g.beginPath();
+    for (let x = SHEET.x0 - 20; x <= SHEET.x1 + 20; x += 28) {
+      if (x === SHEET.x0 - 20) g.moveTo(x, waveY(x)); else g.lineTo(x, waveY(x));
+    }
+    g.strokeStyle = `${rb.core}0.20)`; g.lineWidth = 2.6; g.stroke();
+  });
+  // Old stone tracks from earlier shots, scarred across the middle
+  // so no lane reads empty: faded ember and aurora lines.
+  const oldTracks = [
+    { bend: -96, toY: 352, tint: 'rgba(255,120,60,0.10)' },
+    { bend: 88, toY: 486, tint: 'rgba(45,240,200,0.09)' },
+    { bend: -40, toY: 300, tint: 'rgba(200,235,255,0.10)' },
+    { bend: 130, toY: 540, tint: 'rgba(255,190,110,0.10)' },
+  ];
+  for (const tr of oldTracks) {
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const x = HACK.x + (880 - HACK.x) * t;
+      const y = HACK.y + (tr.toY - HACK.y) * t + Math.sin(t * Math.PI) * tr.bend;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = tr.tint; g.lineWidth = 13; g.lineCap = 'round'; g.stroke();
+    g.strokeStyle = 'rgba(230,250,255,0.13)'; g.lineWidth = 2.4; g.stroke();
+  }
+  // The rink emblem frozen into the delivery lane, now glowing.
   g.save();
   g.translate(252, SHEET.cy);
-  g.strokeStyle = 'rgba(24,80,140,0.20)'; g.lineWidth = 5;
+  g.strokeStyle = 'rgba(110,255,220,0.34)'; g.lineWidth = 5;
   g.beginPath(); g.arc(0, 0, 104, 0, 7); g.stroke();
-  g.strokeStyle = 'rgba(24,80,140,0.14)';
-  g.beginPath(); g.arc(0, 0, 72, 0, 7); g.stroke();
-  g.fillStyle = 'rgba(24,80,140,0.30)';
+  g.strokeStyle = 'rgba(160,120,255,0.28)';
+  g.beginPath(); g.arc(0, 0, 74, 0, 7); g.stroke();
+  // Aurora arc over the wordmark.
+  g.strokeStyle = 'rgba(45,255,190,0.55)'; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.arc(0, 6, 52, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+  g.strokeStyle = 'rgba(190,120,255,0.45)'; g.lineWidth = 4;
+  g.beginPath(); g.arc(0, 6, 62, Math.PI * 1.18, Math.PI * 1.82); g.stroke();
+  g.fillStyle = 'rgba(205,250,255,0.62)';
   g.font = `900 25px ${DISPLAY}`; g.textAlign = 'center';
-  g.fillText('AURORA', 0, -6);
-  g.fillText('HOUSE', 0, 26);
+  g.fillText('AURORA', 0, 2);
+  g.fillText('HOUSE', 0, 32);
   g.restore();
-  // Lantern reflections along both boards.
+  // Painted lane labels and distance ticks along both boards.
+  g.fillStyle = 'rgba(190,235,255,0.42)';
+  g.font = `800 15px ${FONT}`; g.textAlign = 'left';
+  g.fillText('FJORD CUP · NIGHT SHEET', SHEET.x0 + 22, SHEET.y0 + 46);
+  g.textAlign = 'right';
+  g.fillText('HOUSE →', SHEET.x1 - 22, SHEET.y1 - 22);
+  g.textAlign = 'left';
+  g.fillText('← HACK', SHEET.x0 + 22, SHEET.y1 - 22);
+  for (let x = 200; x <= 1100; x += 100) {
+    g.strokeStyle = 'rgba(190,235,255,0.30)'; g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(x, SHEET.y0 + 8); g.lineTo(x, SHEET.y0 + 24);
+    g.moveTo(x, SHEET.y1 - 8); g.lineTo(x, SHEET.y1 - 24);
+    g.stroke();
+  }
+  // Lantern reflections: warm pools with long streaks into the ice.
   for (let x = 110; x < 1200; x += 92) {
-    for (const y of [SHEET.y0 + 20, SHEET.y1 - 20]) {
-      const glow = g.createRadialGradient(x, y, 1, x, y, 30);
-      glow.addColorStop(0, 'rgba(255,196,96,0.32)');
-      glow.addColorStop(1, 'rgba(255,196,96,0)');
+    for (const top of [true, false]) {
+      const y = top ? SHEET.y0 + 16 : SHEET.y1 - 16;
+      const dir = top ? 1 : -1;
+      const streak = g.createLinearGradient(0, y, 0, y + dir * 92);
+      streak.addColorStop(0, 'rgba(255,190,95,0.13)');
+      streak.addColorStop(1, 'rgba(255,190,95,0)');
+      g.fillStyle = streak;
+      g.beginPath();
+      g.moveTo(x - 7, y); g.lineTo(x + 7, y);
+      g.lineTo(x + 16, y + dir * 92); g.lineTo(x - 16, y + dir * 92);
+      g.closePath(); g.fill();
+      const glow = g.createRadialGradient(x, y, 1, x, y, 34);
+      glow.addColorStop(0, 'rgba(255,205,120,0.36)');
+      glow.addColorStop(1, 'rgba(255,205,120,0)');
       g.fillStyle = glow;
-      g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill();
-      g.fillStyle = 'rgba(255,220,150,0.95)';
-      g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+      g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill();
+      g.fillStyle = '#ffe2a8';
+      g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill();
     }
   }
-  // Aurora reflection sheen across the top lane.
-  const sheen = g.createLinearGradient(0, SHEET.y0, 0, SHEET.y0 + 190);
-  sheen.addColorStop(0, 'rgba(60,255,200,0.16)'); sheen.addColorStop(1, 'rgba(60,255,200,0)');
-  g.fillStyle = sheen; g.fillRect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, 190);
-  const sheen2 = g.createLinearGradient(0, SHEET.y1, 0, SHEET.y1 - 150);
-  sheen2.addColorStop(0, 'rgba(255,150,70,0.10)'); sheen2.addColorStop(1, 'rgba(255,150,70,0)');
-  g.fillStyle = sheen2; g.fillRect(SHEET.x0, SHEET.y1 - 150, SHEET.x1 - SHEET.x0, 150);
+  // Snow banks drifted against the top and bottom boards.
+  for (const top of [true, false]) {
+    g.beginPath();
+    const baseY = top ? SHEET.y0 : SHEET.y1;
+    const dir = top ? 1 : -1;
+    g.moveTo(SHEET.x0, baseY);
+    for (let x = SHEET.x0; x <= SHEET.x1; x += 56) {
+      g.quadraticCurveTo(x + 28, baseY + dir * (10 + 8 * Math.abs(Math.sin(x / 83 + (top ? 0 : 2)))),
+        x + 56, baseY + dir * 6);
+    }
+    g.lineTo(SHEET.x1, baseY); g.closePath();
+    const snow = g.createLinearGradient(0, baseY, 0, baseY + dir * 34);
+    snow.addColorStop(0, 'rgba(225,245,255,0.45)');
+    snow.addColorStop(1, 'rgba(160,215,245,0)');
+    g.fillStyle = snow; g.fill();
+  }
 
-  // Sheet markings: centre line, hog line, tee line, back line.
-  g.strokeStyle = 'rgba(35,80,140,0.55)'; g.lineWidth = 3;
+  // Sheet markings, lit like neon under the clear coat: centre line,
+  // hog line, tee line, back line.
+  g.strokeStyle = 'rgba(150,230,255,0.34)'; g.lineWidth = 8;
   g.beginPath(); g.moveTo(SHEET.x0 + 8, SHEET.cy); g.lineTo(SHEET.x1 - 8, SHEET.cy); g.stroke();
-  g.strokeStyle = 'rgba(215,40,40,0.85)'; g.lineWidth = 7;
+  g.strokeStyle = 'rgba(225,250,255,0.75)'; g.lineWidth = 2.6;
+  g.beginPath(); g.moveTo(SHEET.x0 + 8, SHEET.cy); g.lineTo(SHEET.x1 - 8, SHEET.cy); g.stroke();
+  g.strokeStyle = 'rgba(255,70,50,0.30)'; g.lineWidth = 17;
   g.beginPath(); g.moveTo(HOG_X, SHEET.y0 + 6); g.lineTo(HOG_X, SHEET.y1 - 6); g.stroke();
-  g.fillStyle = 'rgba(160,25,25,0.9)';
-  g.font = `800 17px ${FONT}`; g.textAlign = 'center';
-  g.save(); g.translate(HOG_X - 16, SHEET.cy); g.rotate(-Math.PI / 2);
-  g.fillText('HOG LINE', 0, 0); g.restore();
-  g.strokeStyle = 'rgba(35,80,140,0.5)'; g.lineWidth = 3;
+  g.strokeStyle = '#ff4a38'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(HOG_X, SHEET.y0 + 6); g.lineTo(HOG_X, SHEET.y1 - 6); g.stroke();
+  g.font = `900 17px ${FONT}`; g.textAlign = 'center';
+  g.save(); g.translate(HOG_X - 17, 258); g.rotate(-Math.PI / 2);
+  g.lineWidth = 4; g.strokeStyle = 'rgba(3,16,30,0.8)';
+  g.strokeText('HOG LINE', 0, 0);
+  g.fillStyle = '#ff8a76'; g.fillText('HOG LINE', 0, 0); g.restore();
+  g.strokeStyle = 'rgba(150,230,255,0.55)'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(HOUSE.x, SHEET.y0 + 6); g.lineTo(HOUSE.x, SHEET.y1 - 6); g.stroke();
-  g.strokeStyle = 'rgba(215,40,40,0.6)'; g.lineWidth = 4;
+  g.strokeStyle = 'rgba(255,90,70,0.75)'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(1212, SHEET.y0 + 6); g.lineTo(1212, SHEET.y1 - 6); g.stroke();
-  // The hack: two footholds in the ice.
+  // The hack: two footholds in the ice, rim-lit.
   for (const dy of [-26, 26]) {
     roundRect(g, HACK.x - 34, HACK.y + dy - 9, 44, 18, 8);
-    g.fillStyle = '#274b66'; g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(HACK.x - 30, HACK.y + dy - 6, 36, 4);
+    g.fillStyle = '#0a2438'; g.fill();
+    g.strokeStyle = 'rgba(150,230,255,0.65)'; g.lineWidth = 1.8; g.stroke();
+    g.fillStyle = 'rgba(225,250,255,0.55)'; g.fillRect(HACK.x - 30, HACK.y + dy - 6, 36, 4);
   }
+  // Vignette: corners fall to black fjord night.
+  const vig = g.createRadialGradient(640, SHEET.cy, 380, 640, SHEET.cy, 900);
+  vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(1,8,18,0.55)');
+  g.fillStyle = vig; g.fillRect(SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0);
   g.restore();
   drawHouse(g);
-  // Floodlight pools.
+  // Warm floodlight pools over the night ice.
   for (const fx of [300, 700, 1080]) {
-    const pool = g.createRadialGradient(fx, SHEET.cy, 30, fx, SHEET.cy, 330);
-    pool.addColorStop(0, 'rgba(255,246,214,0.20)'); pool.addColorStop(1, 'rgba(255,246,214,0)');
-    g.fillStyle = pool; g.fillRect(fx - 340, SHEET.y0, 680, SHEET.y1 - SHEET.y0);
+    const pool = g.createRadialGradient(fx, SHEET.cy, 30, fx, SHEET.cy, 320);
+    pool.addColorStop(0, 'rgba(255,226,170,0.13)'); pool.addColorStop(1, 'rgba(255,226,170,0)');
+    g.fillStyle = pool; g.fillRect(fx - 330, SHEET.y0, 660, SHEET.y1 - SHEET.y0);
   }
   return c;
 }
 
 function drawHouse(g) {
+  // Aurora halo and a long shadow so the house floats on the dark
+  // ice like a lit target.
+  const halo = g.createRadialGradient(HOUSE.x, HOUSE.y, HOUSE.r12 * 0.7, HOUSE.x, HOUSE.y, HOUSE.r12 * 1.45);
+  halo.addColorStop(0, 'rgba(70,230,255,0.20)'); halo.addColorStop(1, 'rgba(70,230,255,0)');
+  g.fillStyle = halo;
+  g.beginPath(); g.arc(HOUSE.x, HOUSE.y, HOUSE.r12 * 1.45, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(HOUSE.x + 12, HOUSE.y + 16, HOUSE.r12, HOUSE.r12 * 0.94, 0, 0, 7);
+  g.fillStyle = 'rgba(1,10,20,0.45)'; g.fill();
   const rings = [
-    [HOUSE.r12, '#1d4fc4'], [HOUSE.r8, '#f7fbff'], [HOUSE.r4, '#d92b2b'], [HOUSE.button, '#f7fbff'],
+    [HOUSE.r12, '#1c56d8'], [HOUSE.r8, '#eef7ff'], [HOUSE.r4, '#e02b30'], [HOUSE.button, '#ffffff'],
   ];
   // Painted rings sit under a glossy clear coat: colour, then sheen.
   for (const [r, colour] of rings) {
     g.beginPath(); g.arc(HOUSE.x, HOUSE.y, r, 0, 7);
     g.fillStyle = colour; g.fill();
-    g.strokeStyle = 'rgba(10,30,60,0.35)'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(4,18,38,0.55)'; g.lineWidth = 2.4; g.stroke();
   }
+  g.beginPath(); g.arc(HOUSE.x, HOUSE.y, HOUSE.r12 + 3, 0, 7);
+  g.strokeStyle = 'rgba(140,240,255,0.75)'; g.lineWidth = 3; g.stroke();
   const gloss = g.createRadialGradient(HOUSE.x - 60, HOUSE.y - 70, 20, HOUSE.x, HOUSE.y, HOUSE.r12);
-  gloss.addColorStop(0, 'rgba(255,255,255,0.38)'); gloss.addColorStop(0.6, 'rgba(255,255,255,0.05)');
-  gloss.addColorStop(1, 'rgba(20,50,100,0.14)');
+  gloss.addColorStop(0, 'rgba(255,255,255,0.34)'); gloss.addColorStop(0.6, 'rgba(255,255,255,0.04)');
+  gloss.addColorStop(1, 'rgba(8,30,70,0.20)');
   g.beginPath(); g.arc(HOUSE.x, HOUSE.y, HOUSE.r12, 0, 7); g.fillStyle = gloss; g.fill();
-  g.beginPath(); g.arc(HOUSE.x, HOUSE.y, 5, 0, 7); g.fillStyle = '#d92b2b'; g.fill();
+  g.beginPath(); g.arc(HOUSE.x, HOUSE.y, 5, 0, 7); g.fillStyle = '#e02b30'; g.fill();
   g.fillStyle = 'rgba(255,255,255,0.92)';
   g.font = `900 19px ${FONT}`; g.textAlign = 'center';
   g.fillText('12', HOUSE.x, HOUSE.y - HOUSE.r12 + 30);
@@ -191,42 +339,68 @@ export function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-// The glowing melted path a swept stone leaves. Layered strokes:
-// wide aurora halo, team-colour body, white-hot centre where the
-// brushes worked hardest. This is the signature of the game.
+// The glowing melted path a swept stone leaves — the signature of
+// the game, and in v2 the dominant element in every frame. A thick
+// tapered aurora band: violet fringe one side, green fringe the
+// other, team-colour body, white-hot core where the brushes worked
+// hardest, widening toward the stone. Width and brightness scale
+// with brush heat, so a faded earlier trail stays a ghost.
 function drawBrushTrail(g, stone, time) {
   const pts = stone.trail;
   if (!pts || pts.length < 2) return;
   const team = TEAMS[stone.team];
+  const heatAvg = pts.reduce((a, p) => a + (p.heat ?? 0.6), 0) / pts.length;
+  const strength = 0.30 + heatAvg * 0.70; // ghost trails stay thin
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
-  for (const [width, style] of [
-    [34, `${team.glow}0.13)`],
-    [20, `${team.glow}0.30)`],
-    [10, `${team.glow}0.55)`],
-  ]) {
-    g.beginPath();
-    pts.forEach((p, i) => { if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
-    g.strokeStyle = style; g.lineWidth = width; g.stroke();
+  // Only the outer halo is additive; the body is painted normally so
+  // the team colour stays saturated instead of blowing out to white.
+  const layers = [
+    // [width, style, perpendicular offset, additive]
+    [48, `${team.glow}${0.15 * strength})`, 0, true],
+    [36, `rgba(160,90,255,${0.16 * strength})`, 8, true],
+    [36, `rgba(45,255,190,${0.16 * strength})`, -8, true],
+    [27, `${team.glow}${0.42 * strength})`, 0, false],
+    [17, `${team.glow}${0.62 * strength})`, 0, false],
+    [9, `${team.glow}${0.88 * strength})`, 0, false],
+  ];
+  for (const [width, style, off, additive] of layers) {
+    g.globalCompositeOperation = additive ? 'lighter' : 'source-over';
+    g.strokeStyle = style;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len * off, py = dx / len * off;
+      const t = i / (pts.length - 1);
+      const taper = 0.38 + 0.72 * t; // thin at the hack, fat at the stone
+      g.lineWidth = width * taper * strength;
+      g.beginPath();
+      g.moveTo(a.x + px, a.y + py); g.lineTo(b.x + px, b.y + py);
+      g.stroke();
+    }
   }
-  // Melted centre, brighter where the brushes were down.
+  g.globalCompositeOperation = 'source-over';
+  // Melted pale centre, brightest where the brushes were down.
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i];
+    const t = i / (pts.length - 1);
     g.beginPath();
     g.moveTo(pts[i - 1].x, pts[i - 1].y); g.lineTo(p.x, p.y);
-    g.strokeStyle = `rgba(255,255,255,${0.25 + p.heat * 0.6})`;
-    g.lineWidth = 2.5 + p.heat * 3.5;
+    g.strokeStyle = `rgba(255,255,255,${(0.22 + p.heat * 0.48) * strength})`;
+    g.lineWidth = (2 + p.heat * 4) * (0.5 + 0.7 * t);
     g.stroke();
   }
-  // Sparkles rising off the melt.
+  // Sparkles rising off the melt, bigger and brighter on night ice.
   const rng = makeRng(stone.id * 977 + Math.floor(time * 3));
-  for (let i = 0; i < Math.min(26, pts.length); i++) {
+  for (let i = 0; i < Math.min(24, pts.length); i++) {
     const p = pts[Math.floor(rng() * pts.length)];
     const tw = 0.5 + rng() * 0.5;
-    g.fillStyle = `rgba(190,255,235,${0.5 * tw})`;
-    const s = 2 + rng() * 3;
+    g.fillStyle = `rgba(210,255,240,${0.6 * tw * strength})`;
+    const s = 1.8 + rng() * 3.0;
+    const sx = p.x + (rng() - 0.5) * 30, sy = p.y + (rng() - 0.5) * 30;
     g.beginPath();
-    g.moveTo(p.x, p.y - s * 2); g.lineTo(p.x + s, p.y); g.lineTo(p.x, p.y + s * 2); g.lineTo(p.x - s, p.y);
+    g.moveTo(sx, sy - s * 2); g.lineTo(sx + s, sy); g.lineTo(sx, sy + s * 2); g.lineTo(sx - s, sy);
     g.closePath(); g.fill();
   }
   g.restore();
@@ -237,17 +411,24 @@ function drawStone(g, s, opts = {}) {
   const r = STONE_R;
   g.save();
   g.translate(s.x, s.y);
+  // Team-colour light pooled under the stone on the dark ice.
+  const pool = g.createRadialGradient(0, 4, 2, 0, 4, r * 1.9);
+  pool.addColorStop(0, `${team.glow}0.34)`); pool.addColorStop(1, `${team.glow}0)`);
+  g.fillStyle = pool;
+  g.beginPath(); g.arc(0, 4, r * 1.9, 0, 7); g.fill();
   // Long floodlight shadow.
   g.beginPath(); g.ellipse(7, 10, r * 1.02, r * 0.72, 0.5, 0, 7);
-  g.fillStyle = 'rgba(8,30,55,0.38)'; g.fill();
-  // Granite body with a polished running band.
+  g.fillStyle = 'rgba(1,8,18,0.55)'; g.fill();
+  // Granite body with a polished running band and aurora rim light.
   const body = g.createRadialGradient(-7, -8, 3, 0, 0, r);
-  body.addColorStop(0, '#9fb2c2'); body.addColorStop(0.45, '#5d7184');
-  body.addColorStop(0.8, '#33465a'); body.addColorStop(1, '#1d2c3d');
+  body.addColorStop(0, '#c3d5e4'); body.addColorStop(0.45, '#72879c');
+  body.addColorStop(0.8, '#3c5269'); body.addColorStop(1, '#1a2c40');
   g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = body; g.fill();
-  g.strokeStyle = 'rgba(8,20,36,0.7)'; g.lineWidth = 1.6; g.stroke();
+  g.strokeStyle = 'rgba(2,10,20,0.85)'; g.lineWidth = 1.8; g.stroke();
+  g.beginPath(); g.arc(0, 0, r - 1.2, Math.PI * 0.9, Math.PI * 1.75);
+  g.strokeStyle = 'rgba(150,255,225,0.85)'; g.lineWidth = 2.6; g.stroke();
   g.beginPath(); g.arc(0, 0, r * 0.78, 0, 7);
-  g.strokeStyle = 'rgba(220,238,250,0.4)'; g.lineWidth = 2.4; g.stroke();
+  g.strokeStyle = 'rgba(230,245,255,0.55)'; g.lineWidth = 2.4; g.stroke();
   // Team-colour top plate and handle, turned by the stone's spin.
   g.rotate(s.angle || 0);
   const plate = g.createRadialGradient(-4, -5, 2, 0, 0, r * 0.62);
@@ -266,6 +447,16 @@ function drawStone(g, s, opts = {}) {
   if (s.flash > 0) {
     g.beginPath(); g.arc(0, 0, r + 4, 0, 7);
     g.strokeStyle = `rgba(255,255,255,${s.flash * 0.9})`; g.lineWidth = 3.5; g.stroke();
+    // Impact starburst frozen at the hit.
+    g.strokeStyle = `rgba(255,230,160,${s.flash * 0.95})`; g.lineWidth = 3;
+    g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + 0.4;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * (r + 7), Math.sin(a) * (r + 7));
+      g.lineTo(Math.cos(a) * (r + 7 + 13 * s.flash), Math.sin(a) * (r + 7 + 13 * s.flash));
+      g.stroke();
+    }
   }
   if (opts.counting) {
     const pulse = 1 + Math.sin(opts.time * 5) * 0.06;
@@ -296,8 +487,13 @@ function drawSweeper(g, x, y, team, phase, flip, effort) {
   g.save();
   g.translate(x, y + bob);
   g.scale(flip, 1);
+  // Lantern-warm pool and a hard shadow anchor the sweeper.
+  const pool = g.createRadialGradient(8, 30, 2, 8, 30, 58);
+  pool.addColorStop(0, 'rgba(255,205,130,0.30)'); pool.addColorStop(1, 'rgba(255,205,130,0)');
+  g.fillStyle = pool;
+  g.beginPath(); g.arc(8, 30, 58, 0, 7); g.fill();
   g.beginPath(); g.ellipse(2, 34, 24, 7, 0, 0, 7);
-  g.fillStyle = 'rgba(8,30,55,0.35)'; g.fill();
+  g.fillStyle = 'rgba(1,8,18,0.55)'; g.fill();
   // Legs in stride.
   g.strokeStyle = '#16283d'; g.lineWidth = 7; g.lineCap = 'round';
   const stride = Math.sin(phase * 11) * 11;
@@ -331,12 +527,19 @@ function drawSweeper(g, x, y, team, phase, flip, effort) {
   g.fillStyle = t.main; g.fill();
   g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(-17, 3, 34, 3);
   g.restore();
-  // Scrub arcs — the brush working.
-  g.strokeStyle = `rgba(255,255,255,${0.35 + effort * 0.45})`; g.lineWidth = 2.4;
+  // Scrub arcs and melt spray — the brush working, lit by the trail.
+  g.strokeStyle = `rgba(255,255,255,${0.5 + effort * 0.5})`; g.lineWidth = 3;
   for (let i = 0; i < 3; i++) {
     g.beginPath();
-    g.arc(46 + scrub, 33, 12 + i * 8, Math.PI * 1.08, Math.PI * 1.62);
+    g.arc(46 + scrub, 33, 13 + i * 9, Math.PI * 1.08, Math.PI * 1.62);
     g.stroke();
+  }
+  const sprayRng = makeRng(Math.floor(phase * 7) * 31 + 7);
+  g.fillStyle = 'rgba(220,250,255,0.9)';
+  for (let i = 0; i < 12; i++) {
+    const sx = 46 + scrub + (sprayRng() - 0.3) * 44;
+    const sy = 30 - sprayRng() * 20;
+    g.beginPath(); g.arc(sx, sy, 1.2 + sprayRng() * 2.2, 0, 7); g.fill();
   }
   g.restore();
 }
@@ -346,13 +549,26 @@ function drawAimPreview(g, state) {
   if (!preview || !preview.path.length) return;
   const team = TEAMS[turn];
   g.save();
+  // A faint glowing ribbon under the dots so the called line reads
+  // across the whole sheet at judge size.
+  g.globalCompositeOperation = 'lighter';
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [w, a] of [[22, 0.10], [11, 0.16]]) {
+    g.beginPath();
+    preview.path.forEach((p, i) => { if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+    g.strokeStyle = `${team.glow}${a})`; g.lineWidth = w; g.stroke();
+  }
+  g.globalCompositeOperation = 'source-over';
   preview.path.forEach((p, i) => {
     if (i % 2) return;
     const k = i / preview.path.length;
-    g.beginPath(); g.arc(p.x, p.y, 4.6 - k * 1.6, 0, 7);
-    g.fillStyle = `${team.glow}${0.85 - k * 0.35})`;
+    g.beginPath(); g.arc(p.x, p.y, 9 - k * 3, 0, 7);
+    g.fillStyle = `${team.glow}0.30)`;
     g.fill();
-    g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.arc(p.x, p.y, 5.6 - k * 1.8, 0, 7);
+    g.fillStyle = `${team.glow}${0.95 - k * 0.3})`;
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 1.6; g.stroke();
   });
   // Ghost of where it comes to rest.
   const end = preview.stone;
@@ -372,12 +588,22 @@ function drawAimPreview(g, state) {
 }
 
 function drawParticles(g, particles) {
+  g.save();
+  g.lineCap = 'round';
   for (const p of particles) {
     const k = clamp(p.life / p.maxLife, 0, 1);
-    g.beginPath(); g.arc(p.x, p.y, p.r * k + 0.6, 0, 7);
-    g.fillStyle = p.colour.replace('A', String(0.85 * k));
+    // Motion streak behind each shard, then the bright shard itself.
+    g.beginPath();
+    g.moveTo(p.x - p.vx * 0.045, p.y - p.vy * 0.045);
+    g.lineTo(p.x, p.y);
+    g.strokeStyle = p.colour.replace('A', String(0.55 * k));
+    g.lineWidth = Math.max(1, p.r * k * 0.9);
+    g.stroke();
+    g.beginPath(); g.arc(p.x, p.y, p.r * k + 0.8, 0, 7);
+    g.fillStyle = p.colour.replace('A', String(0.95 * k));
     g.fill();
   }
+  g.restore();
 }
 
 function drawFloaters(g, floaters) {
@@ -387,10 +613,12 @@ function drawFloaters(g, floaters) {
     const scale = 1 + (1 - k) * 0.25 + Math.sin(Math.min(1, (1 - k) * 4) * Math.PI) * 0.18;
     g.save(); g.translate(f.x, f.y); g.scale(scale, scale);
     g.font = `900 ${f.size}px ${DISPLAY}`;
-    g.lineWidth = 6; g.strokeStyle = 'rgba(4,18,34,0.85)';
+    g.shadowColor = f.colour; g.shadowBlur = 22;
+    g.lineWidth = 7; g.strokeStyle = 'rgba(2,10,22,0.92)';
     g.strokeText(f.text, 0, 0);
     g.fillStyle = f.colour; g.globalAlpha = Math.min(1, k * 2);
     g.fillText(f.text, 0, 0);
+    g.shadowBlur = 0;
     g.restore();
   }
   g.restore();
@@ -433,7 +661,12 @@ function drawHud(g, state) {
   const bar = g.createLinearGradient(0, 0, 0, 104);
   bar.addColorStop(0, 'rgba(3,14,28,0.94)'); bar.addColorStop(1, 'rgba(5,28,48,0.88)');
   g.fillStyle = bar; g.fillRect(0, 0, W, 104);
-  g.fillStyle = 'rgba(45,255,190,0.75)'; g.fillRect(0, 102, W, 2.5);
+  const auroraLine = g.createLinearGradient(0, 0, W, 0);
+  auroraLine.addColorStop(0, 'rgba(255,110,50,0.9)');
+  auroraLine.addColorStop(0.45, 'rgba(45,255,190,0.95)');
+  auroraLine.addColorStop(0.75, 'rgba(90,200,255,0.9)');
+  auroraLine.addColorStop(1, 'rgba(190,120,255,0.9)');
+  g.fillStyle = auroraLine; g.fillRect(0, 101, W, 3);
   g.textAlign = 'left';
   g.fillStyle = '#ffffff'; g.font = `900 27px ${DISPLAY}`;
   g.fillText('AURORA HOUSE', 26, 40);
@@ -582,6 +815,31 @@ export function drawScene(g, state) {
     g.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
   }
   g.drawImage(iceCanvas, 0, 0);
+  // Living aurora shimmer reflected in the ice: slow curtains drift
+  // across the sheet (frozen mid-drift in the deterministic shots).
+  g.save();
+  roundRect(g, SHEET.x0, SHEET.y0, SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0, 18);
+  g.clip();
+  g.globalCompositeOperation = 'lighter';
+  const shimmers = [
+    { y: 300, tint: 'rgba(45,255,190,', speed: 0.11, phase: 0 },
+    { y: 520, tint: 'rgba(190,120,255,', speed: -0.08, phase: 2.4 },
+  ];
+  for (const sh of shimmers) {
+    g.beginPath();
+    for (let x = SHEET.x0 - 20; x <= SHEET.x1 + 20; x += 32) {
+      const y = sh.y + Math.sin(x / 300 + state.time * sh.speed * 6 + sh.phase) * 58
+        + Math.sin(x / 113 + state.time * 0.35) * 14;
+      if (x === SHEET.x0 - 20) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = `${sh.tint}0.04)`;
+    g.lineWidth = 74; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.stroke();
+    g.strokeStyle = `${sh.tint}0.06)`;
+    g.lineWidth = 30; g.stroke();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.restore();
   // Brush trails under the stones.
   for (const s of state.stones) if (s.live || s.trail.length) drawBrushTrail(g, s, state.time);
   if (state.phase === 'aim' && state.turn === 0) drawAimPreview(g, state);
@@ -603,16 +861,16 @@ export function drawScene(g, state) {
     const ux = speed > 1 ? runner.vx / speed : 1, uy = speed > 1 ? runner.vy / speed : 0;
     const px = -uy, py = ux;
     for (const side of [-1, 1]) {
-      const sx = runner.x + ux * 22 + px * side * 46;
-      const sy = runner.y + uy * 22 + py * side * 46;
+      const sx = runner.x + ux * 36 + px * side * 48;
+      const sy = runner.y + uy * 36 + py * side * 48;
       drawSweeper(g, sx, sy - 26, runner.team, state.time + side * 0.4, side < 0 ? 1 : 1, state.sweep);
     }
     // Melt glow right under the brushes.
-    const glow = g.createRadialGradient(runner.x + ux * 46, runner.y + uy * 46, 4, runner.x + ux * 46, runner.y + uy * 46, 86);
-    glow.addColorStop(0, `${TEAMS[runner.team].glow}${0.35 * state.sweep})`);
+    const glow = g.createRadialGradient(runner.x + ux * 46, runner.y + uy * 46, 4, runner.x + ux * 46, runner.y + uy * 46, 118);
+    glow.addColorStop(0, `${TEAMS[runner.team].glow}${0.50 * state.sweep})`);
     glow.addColorStop(1, `${TEAMS[runner.team].glow}0)`);
     g.fillStyle = glow;
-    g.beginPath(); g.arc(runner.x + ux * 46, runner.y + uy * 46, 86, 0, 7); g.fill();
+    g.beginPath(); g.arc(runner.x + ux * 46, runner.y + uy * 46, 118, 0, 7); g.fill();
   }
   drawParticles(g, state.particles);
   drawFloaters(g, state.floaters);
