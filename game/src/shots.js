@@ -1,9 +1,10 @@
 // Deterministic screenshot staging (?shot=1..4). Each frame is a real
 // gameplay state at a peak moment — never a title or menu: the sweep
-// that holds the line, the takeout impact, the draw called around a
-// guard, and the hammer last stone with the match on it. Every frame
-// carries the sheet from above, the house, stones of both teams, a
-// brush trail, and the end, hammer and score in the broadcast bar.
+// that holds the line in the cup final, the takeout impact, the draw
+// called around a guard, and the hammer last stone with the match on
+// it. Every frame carries the broadcast sheet, the house, stones of
+// both teams, a brush trail, the eight-skip bracket, and the end,
+// hammer and score in the broadcast bar.
 
 import { HOUSE, HACK, makeRng } from './config.js';
 import { makeStone, resetStoneIds, scoreEnd, shotStone } from './physics.js';
@@ -55,9 +56,9 @@ export function stageShot(state, n) {
     // sweep toward a crowded house. The aurora brush trail is the
     // line being held.
     base(state, {
-      phase: 'slide', end: 7, score: [6, 5], hammer: 0, turn: 0,
+      phase: 'slide', cupIndex: 7, end: 9, score: [6, 5], hammer: 0, turn: 0,
       thrown: [7, 7], sweep: 0.96,
-      endScores: [[2, 0, 1, 0, 2, 1, null, null], [0, 2, 0, 1, 0, 2, null, null]],
+      endScores: [[2, 0, 1, 0, 2, 1, 0, 0, null, null], [0, 2, 0, 1, 0, 2, 0, 0, null, null]],
       callLabel: 'DRAW TO THE BUTTON',
       message: 'Scrub the mouse — hold the line!',
     });
@@ -76,15 +77,15 @@ export function stageShot(state, n) {
     });
     runner.trail = trailTo(688, 438, -34, 0, 1);
     state.runningId = runner.id;
-    floater(state, 688, 330, 'SWEEP!', '#ffb38a', 46);
+    floater(state, 660, 300, 'SWEEP!', '#ffb38a', 50);
     finish(state);
   } else if (n === 2) {
     // TAKEOUT — granite on granite at the edge of the house, the
     // aurora shot stone on its way out, ice spray in the air.
     base(state, {
-      phase: 'slide', end: 5, score: [4, 4], hammer: 1, turn: 0,
+      phase: 'slide', cupIndex: 4, end: 6, score: [4, 4], hammer: 1, turn: 0,
       thrown: [5, 5], sweep: 0.1,
-      endScores: [[1, 0, 2, 1, null, null, null, null], [0, 2, 0, 2, null, null, null, null]],
+      endScores: [[1, 0, 2, 1, 0, null, null, null, null, null], [0, 2, 0, 2, 0, null, null, null, null, null]],
       callLabel: 'TAKEOUT',
       message: 'Their shot stone is leaving!',
     });
@@ -110,16 +111,16 @@ export function stageShot(state, n) {
       });
     }
     burst(state, victim.x, victim.y, 'rgba(120,255,225,A)', 10, 120);
-    floater(state, 982, 292, 'TAKEOUT!', '#ffd94d', 52);
+    floater(state, 960, 268, 'TAKEOUT!', '#ffd94d', 54);
     finish(state);
   } else if (n === 3) {
     // THE CALL — aiming the draw around their centre guard. The
     // dotted line is the real simulated curl; the last stone's
     // brush trail still glows on the ice.
     base(state, {
-      phase: 'aim', end: 3, score: [2, 1], hammer: 1, turn: 0,
+      phase: 'aim', cupIndex: 2, end: 4, score: [2, 1], hammer: 1, turn: 0,
       thrown: [3, 4], sweep: 0,
-      endScores: [[2, 0, null, null, null, null, null, null], [0, 1, null, null, null, null, null, null]],
+      endScores: [[2, 0, 0, null, null, null, null, null, null, null], [0, 1, 0, null, null, null, null, null, null, null]],
       callLabel: 'DRAW AROUND THE GUARD',
       message: 'Curl it around their guard.',
     });
@@ -132,15 +133,15 @@ export function stageShot(state, n) {
     stone(state, 1, 1108, 486, { angle: -0.7 });
     stone(state, 0, 948, 330, { angle: 0.4 });
     state.runningId = -1;
-    floater(state, 866, 478, 'THEIR GUARD', '#a7ffe9', 30);
+    floater(state, 866, 492, 'THEIR GUARD', '#a7ffe9', 32);
     finish(state);
   } else {
     // HAMMER — end 8, down one, last stone of the match in hand,
     // their two counting in a crowded house, scoreboard up.
     base(state, {
-      phase: 'aim', end: 8, score: [6, 6], hammer: 0, turn: 0,
+      phase: 'aim', cupIndex: 7, end: 10, score: [6, 6], hammer: 0, turn: 0,
       thrown: [7, 8], sweep: 0, showScoreboard: true,
-      endScores: [[2, 0, 1, 0, 2, 0, 1, null], [0, 2, 0, 1, 0, 2, 1, null]],
+      endScores: [[2, 0, 1, 0, 2, 0, 1, 0, 0, null], [0, 2, 0, 1, 0, 2, 1, 0, 0, null]],
       callLabel: 'HAMMER · HIT & STICK',
       message: 'Tied. Hit and stick to take the rink.',
     });
@@ -157,7 +158,7 @@ export function stageShot(state, n) {
     stone(state, 0, 806, 348, { angle: 0.9 });             // guard
     stone(state, 1, 1168, 372, { angle: 0.1 });
     state.runningId = -1;
-    floater(state, 1072, 262, 'THEY COUNT 2', '#a7ffe9', 36);
+    floater(state, 1050, 250, 'THEY COUNT 2', '#a7ffe9', 38);
     finish(state);
   }
   return state;

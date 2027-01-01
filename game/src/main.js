@@ -1,14 +1,14 @@
 // AURORA HOUSE — game state and the match loop.
-// Eight ends, eight stones a side, hammer to the team that did not
+// Ten ends, eight stones a side, hammer to the team that did not
 // score. You skip Ember; the Aurora skip reads the house and answers.
 // Sweeping is a real input with a real effect: scrub the mouse (or
 // hold S) while your stone runs and the brushes melt its line
 // straighter and longer, painting the aurora trail as they go.
 
-import { W, H, HOUSE, HACK, TEAMS, CUP, SHOT_CALLS, clamp, makeRng, dist } from './config.js';
+import { W, H, HOUSE, HACK, TEAMS, CUP, SHOT_CALLS, ENDS, STONES_PER_END, clamp, makeRng, dist } from './config.js';
 import { makeStone, stepStones, anyMoving, judgeHogLine, scoreEnd, shotStone, simulate } from './physics.js';
 import { chooseShot, readEnd } from './ai.js';
-import { drawScene, burst, floater } from './render.js';
+import { drawScene, burst, floater, screenToWorld } from './render.js';
 import { stageShot } from './shots.js';
 import * as sound from './audio.js';
 
@@ -19,8 +19,8 @@ const shotMode = Number(params.get('shot') || 0);
 const rng = makeRng(Number(params.get('seed') || 20261228));
 
 export const state = {
-  phase: 'cup', cupIndex: 0, end: 1, endsTotal: 8,
-  score: [0, 0], endScores: [Array(8).fill(null), Array(8).fill(null)],
+  phase: 'cup', cupIndex: 0, end: 1, endsTotal: ENDS,
+  score: [0, 0], endScores: [Array(ENDS).fill(null), Array(ENDS).fill(null)],
   hammer: 0, turn: 1, thrown: [0, 0], stones: [],
   aim: { angle: 0, weight: 338, curl: -1 }, call: 'draw',
   callLabel: 'DRAW', message: '', sweep: 0, runningId: -1,
@@ -73,9 +73,9 @@ function refreshRead() {
 
 function startMatch(cupIndex) {
   state.cupIndex = cupIndex;
-  state.end = 1; state.endsTotal = 8;
+  state.end = 1; state.endsTotal = ENDS;
   state.score = [0, 0];
-  state.endScores = [Array(8).fill(null), Array(8).fill(null)];
+  state.endScores = [Array(ENDS).fill(null), Array(ENDS).fill(null)];
   state.hammer = 0;
   startEnd();
 }
@@ -93,11 +93,11 @@ function startEnd() {
 
 function beginTurn() {
   refreshRead();
-  if (state.thrown[0] >= 8 && state.thrown[1] >= 8) return finishEnd();
+  if (state.thrown[0] >= STONES_PER_END && state.thrown[1] >= STONES_PER_END) return finishEnd();
   const ctx = {
     hammer: state.hammer === state.turn,
     thrown: state.thrown[state.turn],
-    lastStone: state.thrown[state.turn] === 7,
+    lastStone: state.thrown[state.turn] === STONES_PER_END - 1,
     behindBy: state.score[1 - state.turn] - state.score[state.turn],
     aheadBy: state.score[state.turn] - state.score[1 - state.turn],
   };
@@ -288,7 +288,9 @@ canvas.addEventListener('mousemove', (ev) => {
   mouse.lastX = p.x; mouse.lastY = p.y;
   mouse.x = p.x; mouse.y = p.y;
   if (state.phase === 'aim' && state.turn === 0) {
-    state.aim.angle = clamp(Math.atan2(p.y - HACK.y, Math.max(60, p.x - HACK.x)), -0.34, 0.34);
+    // Invert the broadcast projection so the mouse aims on the ice.
+    const w = screenToWorld(p.x, p.y);
+    state.aim.angle = clamp(Math.atan2(w.y - HACK.y, Math.max(60, w.x - HACK.x)), -0.34, 0.34);
     refreshPreview();
   }
 });
@@ -349,7 +351,7 @@ if (shotMode >= 1 && shotMode <= 4) {
   drawScene(g, state);
 } else {
   state.callLabel = 'THE FJORD CUP';
-  state.message = 'Three rinks under the aurora. Win the match to sail on.';
+  state.message = 'Eight rinks under the aurora. Win the match to sail on.';
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
