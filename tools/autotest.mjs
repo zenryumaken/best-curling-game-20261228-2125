@@ -1,8 +1,8 @@
 // Headless playtest of the real physics + AI: both skips play a full
-// 8-end match through chooseShot/simulate, hammer passing to the team
+// 10-end match through chooseShot/simulate, hammer passing to the team
 // that did not score. Also checks the player's draw weight reaches
 // the house and a takeout removes a stone. Usage: node tools/autotest.mjs
-import { CUP, HACK, HOUSE, makeRng, dist } from '../game/src/config.js';
+import { CUP, ENDS, STONES_PER_END, HACK, HOUSE, makeRng, dist } from '../game/src/config.js';
 import { simulate, scoreEnd } from '../game/src/physics.js';
 import { chooseShot } from '../game/src/ai.js';
 
@@ -42,18 +42,18 @@ const check = (name, ok, detail = '') => {
 // Full match, AI vs AI on the hardest rink.
 {
   const rng = makeRng(4242);
-  const ice = CUP[2];
+  const ice = CUP[CUP.length - 1]; // hardest rink: black ice vs Yrsa
   let hammer = 0;
   const score = [0, 0];
   const ends = [];
-  for (let end = 1; end <= 8; end++) {
+  for (let end = 1; end <= ENDS; end++) {
     let stones = [];
     const thrown = [0, 0];
     let turn = 1 - hammer;
-    while (thrown[0] < 8 || thrown[1] < 8) {
+    while (thrown[0] < STONES_PER_END || thrown[1] < STONES_PER_END) {
       const shot = chooseShot(stones, turn, ice, {
         hammer: hammer === turn, thrown: thrown[turn],
-        lastStone: thrown[turn] === 7,
+        lastStone: thrown[turn] === STONES_PER_END - 1,
         behindBy: score[1 - turn] - score[turn],
         aheadBy: score[turn] - score[1 - turn],
       }, rng);
@@ -65,7 +65,7 @@ const check = (name, ok, detail = '') => {
     const scored = scoreEnd(stones);
     if (scored.team >= 0) { score[scored.team] += scored.points; hammer = 1 - scored.team; }
     ends.push(scored.team === -1 ? 'blank' : `${scored.team === 0 ? 'EMBER' : 'AURORA'} +${scored.points}`);
-    check(`end ${end} completes`, thrown[0] === 8 && thrown[1] === 8, ends[end - 1]);
+    check(`end ${end} completes`, thrown[0] === STONES_PER_END && thrown[1] === STONES_PER_END, ends[end - 1]);
   }
   console.log('match:', ends.join(' · '), `final ${score[0]}-${score[1]}`);
   check('match produces a score', score[0] + score[1] >= 4, `${score[0]}-${score[1]}`);

@@ -55,7 +55,7 @@ for (const shot of shots) {
   ]);
   const consoleErrors = log.split('\n').filter((l) => /CONSOLE.*(error|Error|Uncaught)/.test(l));
   if (consoleErrors.length) console.error(shot.name, 'console:', consoleErrors.join(' | '));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '4', jpg]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '5', jpg]);
   execFileSync('rm', [png]);
   const { size } = await stat(jpg);
   console.log(shot.name, size, 'bytes');
